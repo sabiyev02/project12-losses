@@ -21,3 +21,15 @@ true_coefs(kind, params) gives each truth line's b0, b1 and how far it is from a
 
 - data/preprocess.py      Step 11: raw.csv -> data/real/clean.csv (edit TARGET, DROP, TRAIN_YEARS)
 - models/fit.py, metrics/scores.py  Step 4 stubs for Members 2 and 3 (sklearn stand-ins)
+
+
+## Setup (once per laptop)
+```powershell
+git clone https://github.com/sabiyev02/project12-losses.git
+cd project12-losses
+python -m venv .venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+.venv\Scripts\Activate.ps1          # Mac: source .venv/bin/activate
+python -m pip install -r requirements.txt ipykernel
+python -m pytest tests -q           # should print: 15 passed
+```
