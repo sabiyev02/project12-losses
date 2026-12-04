@@ -1,0 +1,24 @@
+{
+  "target": "CO",
+  "features": [
+    "AT",
+    "AP",
+    "AH",
+    "AFDP",
+    "GTEP",
+    "TIT",
+    "TAT"
+  ],
+  "log": [
+    "loaded 36733 rows, 12 columns",
+    "dropped 7 duplicate rows",
+    "dropped 0 rows with missing target",
+    "dropped 0 rows with CO <= 0",
+    "split by year: train 22191 rows [2011, 2012, 2013], test 14535 rows",
+    "removed ['NOX', 'year'] (leakage / split variable)",
+    "removed ['TEY', 'CDP'] (|r| > 0.95 with another feature)",
+    "filled missing values: 0 in train, 0 in test",
+    "one-hot encoded []",
+    "standardised 7 features with train mean/std; target left as is"
+  ]
+}
