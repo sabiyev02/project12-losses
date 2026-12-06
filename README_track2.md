@@ -11,3 +11,13 @@ $$
 $$
 
 The unique minimizer is $a=m$. For regression, minimize this risk under the conditional distribution of $Y$ at each $X=x$. The optimal prediction is $\mathbb E[Y\mid X=x]$. Linear least squares estimates this function when it is affine in the features. In general, its population solution is the best affine approximation to the conditional mean in squared error.
+
+## Step 14 — Absolute error
+
+Suppose $\mathbb E|Y|<\infty$. Let $F(a)=P(Y\le a)$ and $F(a^-)=P(Y<a)$. For a single observation, the derivative of $|Y-a|$ with respect to $a$ is $+1$ for $Y<a$, $-1$ for $Y>a$, and the subgradient at $Y=a$ is $[-1,1]$. The one-sided derivatives of the expected loss can be taken inside the expectation because the difference quotients are bounded by 1. They give
+
+$$
+\partial_a\mathbb E|Y-a|=[2F(a^-)-1,\;2F(a)-1].
+$$
+
+A convex function is minimized where its subgradient contains zero. Here that means $F(a^-)\le 1/2\le F(a)$, the definition of a median. The minimizers can form an interval. If $Y$ is equally likely to be 1 or 3, each $a\in[1,3]$ minimizes the risk. Conditionally on $X=x$, the same proof gives a conditional median. Least absolute deviations (LAD) estimates a conditional median when one lies in the affine model class. Squared and absolute loss allow zero and negative targets.
