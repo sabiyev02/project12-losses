@@ -100,5 +100,5 @@ with mean line m(x) = b0 + b1*x and noise scale s(x) = a + c*x (must stay > 0).
 Each member confirms they have read this file and will code against it.
 
 - [ ] Member 1: Suleyman Abiyev
-- [ ] Member 2: ____________
+- [ ] Member 2: Leyla Hasanzade
 - [ ] Member 3: ____________
