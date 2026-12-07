@@ -55,3 +55,23 @@ Thus $Z$ under $Q$ is $N(\mu-\sigma^2,\sigma^2)$. Its median is $\mu-\sigma^2$. 
 ## Step 18 — MAPE solver
 
 Use the LAD solver with $w_i=1/|y_i|$. The public entry point is `fit_linear(X, y, loss, sample_weight=None)` in `models/fit.py`, and predictions use `coef[0] + X @ coef[1:]`. The MAPE branch computes its own weights and rejects exact zero targets.
+
+## Step 19 — Theory versus fitted coefficients
+
+The [coefficient comparison](report/track2_coefficients.md) uses the Step 7 baselines at 200, 1,000 and 5,000 rows and averages the fitted coefficients across five seeds. Run the comparison and the solver reference checks from the repository root.
+
+```powershell
+python -m experiments.check_loss_targets
+python -m pytest tests -q
+```
+
+## Interpreting the metrics
+
+| Metric | What it rewards on a common test set |
+| --- | --- |
+| RMSE | Low squared error. Large residuals have disproportionate influence. Taking the square root preserves the MSE ranking. |
+| MAE | Low absolute error in target units. Each unit of residual magnitude contributes equally. |
+| $R^2$ | Low squared error relative to the squared error of predicting the test-mean baseline. For a nonconstant common test target, $R^2=1-\mathrm{MSE}/\operatorname{Var}(Y_{\mathrm{test}})$ with variance computed using divisor $n$. Higher $R^2$ and lower RMSE always give the same ranking on that test set. |
+| MAPE | Low absolute error relative to the magnitude of each actual target. The same absolute residual matters more when the actual value is small. |
+
+At a fixed feature value, an extreme response can move the mean substantially. The median depends on the cumulative probability on either side, so a small fraction of extreme responses can have less effect on the median. MAPE gives large-magnitude responses relatively little weight and can be dominated by even a few responses approaching zero. Heteroscedasticity changes how spread and skew vary with the features. A changing noise scale leaves the conditional mean intact when noise is centered, while it can move the median if the noise median is nonzero and can change the shape of the MAPE target. Different losses can therefore prefer different lines. Sampling variability and the restriction to affine predictors also affect test-set rankings.
