@@ -51,3 +51,7 @@ $$
 $$
 
 Thus $Z$ under $Q$ is $N(\mu-\sigma^2,\sigma^2)$. Its median is $\mu-\sigma^2$. Exponentiation preserves quantiles, so the MAPE-optimal prediction is $e^{\mu-\sigma^2}$. The mean and ordinary median are $e^{\mu+\sigma^2/2}$ and $e^\mu$, respectively. For $\sigma>0$, the order is MAPE optimum, median, mean. At $\sigma=0$, all three equal $e^\mu$.
+
+## Step 18 — MAPE solver
+
+Use the LAD solver with $w_i=1/|y_i|$. The public entry point is `fit_linear(X, y, loss, sample_weight=None)` in `models/fit.py`, and predictions use `coef[0] + X @ coef[1:]`. The MAPE branch computes its own weights and rejects exact zero targets.

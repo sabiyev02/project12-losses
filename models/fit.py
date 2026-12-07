@@ -1,9 +1,6 @@
-import numpy as np
-from sklearn.linear_model import QuantileRegressor
-
 from .absolute import fit_absolute
+from .mape import fit_mape
 from .squared import fit_squared
-
 
 def fit_linear(X, y, loss, sample_weight=None):
     """Fit a loss and return [intercept, slopes...] in team interface order."""
@@ -11,9 +8,8 @@ def fit_linear(X, y, loss, sample_weight=None):
         return fit_squared(X, y, sample_weight)
     if loss == "absolute":
         return fit_absolute(X, y, sample_weight)
-    if loss != "mape":
-        raise ValueError("loss must be 'squared', 'absolute' or 'mape'")
-    weights = 1.0 / np.abs(y)
-    model = QuantileRegressor(quantile=0.5, alpha=0, solver="highs")
-    model.fit(X, y, sample_weight=weights)
-    return np.r_[model.intercept_, model.coef_]
+    if loss == "mape":
+        if sample_weight is not None:
+            raise ValueError("MAPE computes its own sample weights from y")
+        return fit_mape(X, y)
+    raise ValueError("loss must be 'squared', 'absolute' or 'mape'")
