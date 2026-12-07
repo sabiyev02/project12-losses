@@ -26,3 +26,28 @@ A convex function is minimized where its subgradient contains zero. Here that me
 
 - **Squared error.** Center the features and target using their weighted means. For centered data $X_c,y_c$ and diagonal weight matrix $W$, the normal equations are $(X_c^\top W X_c)\hat\beta=X_c^\top W y_c$. The default solver uses least squares on $W^{1/2}X_c,W^{1/2}y_c$ directly. The normal-equation path falls back to least squares for singular or poorly conditioned systems. Both recover the intercept as $\bar y_w-\bar x_w^\top\hat\beta$.
 - **Absolute error.** With intercept-augmented design $D=[\mathbf 1,X]$, write the residual as $y-D\beta=u-v$, where $u,v\ge 0$. The linear program minimizes $\sum_i w_i(u_i+v_i)$ subject to this equality, with $\beta$ unrestricted. For a fixed $\beta$, the positive and negative residual parts achieve $u_i+v_i=|y_i-(D\beta)_i|$. Use unit weights for ordinary LAD.
+
+## Step 17 — Mean absolute percentage error
+
+Use the fractional form of MAPE, $R(a)=\mathbb E[|Y-a|/|Y|]$. Multiplying by 100 leaves the minimizers unchanged. Assume $P(Y=0)=0$ and $C=\mathbb E[1/|Y|]<\infty$. The second assumption makes the risk finite for every finite $a$ since $R(a)\le 1+|a|C$. Define a probability distribution $Q$ by
+
+$$
+Q(Y\in B)=\frac{\mathbb E[\mathbf 1_{\{Y\in B\}}/|Y|]}{C}.
+$$
+
+Now $R(a)=C\,\mathbb E_Q|Y-a|$, and $\mathbb E_Q|Y|=1/C$. The absolute-loss proof applies under $Q$. Every weighted median, characterized by $Q(Y<a)\le 1/2\le Q(Y\le a)$, minimizes MAPE. The regression target is the same weighted median within each conditional distribution for which the assumptions hold. If this conditional optimum is curved, a linear MAPE fit minimizes the original loss over lines and can miss the pointwise target.
+
+Exact zeros make the usual MAPE ratio undefined. A negative target still gives a positive weight through $|Y|$. A loss written with a signed denominator outside the absolute value, $|Y-a|/Y$, instead gives negative weights on negative targets and loses the weighted-median argument. For example, with $Y=-1$ almost surely, this signed objective is unbounded below. With mixed signs, MAPE still measures error relative to the magnitude of each actual value. A prediction on the opposite side of zero incurs more than 100% error for that observation.
+
+Small $|Y|$ values carry large weights. Even if no exact zero occurs, a continuous distribution with positive density near zero, such as a nondegenerate Gaussian, has $C=\infty$. In that case $R(0)=1$, and every $a\ne 0$ has infinite risk. On $0<|Y|<|a|/2$, the integrand is at least $|a|/(2|Y|)$, and the expectation of $1/|Y|$ diverges on this set. The normalized weighted distribution then fails to exist. A finite Gaussian sample usually permits a numerical MAPE fit, even though its Step 7 weighted reference has no corresponding nonzero population optimum.
+
+### Lognormal check
+
+Let $Z=\log Y\sim N(\mu,\sigma^2)$ with $\sigma>0$. Weighting by $1/Y=e^{-Z}$ tilts the density of $Z$ by $e^{-z}$, and $C=e^{-\mu+\sigma^2/2}$ is finite. Completing the square gives
+
+$$
+-z-\frac{(z-\mu)^2}{2\sigma^2}
+=-\frac{(z-(\mu-\sigma^2))^2}{2\sigma^2}-\mu+\frac{\sigma^2}{2}.
+$$
+
+Thus $Z$ under $Q$ is $N(\mu-\sigma^2,\sigma^2)$. Its median is $\mu-\sigma^2$. Exponentiation preserves quantiles, so the MAPE-optimal prediction is $e^{\mu-\sigma^2}$. The mean and ordinary median are $e^{\mu+\sigma^2/2}$ and $e^\mu$, respectively. For $\sigma>0$, the order is MAPE optimum, median, mean. At $\sigma=0$, all three equal $e^\mu$.
