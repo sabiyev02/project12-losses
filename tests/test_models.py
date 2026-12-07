@@ -2,7 +2,7 @@
 
 import numpy as np
 import pytest
-from sklearn.linear_model import LinearRegression
+from sklearn.linear_model import LinearRegression, QuantileRegressor
 
 from models.fit import fit_linear
 from models.squared import fit_squared
@@ -34,4 +34,20 @@ def test_normal_equations_handle_collinear_features():
     expected = np.r_[reference.intercept_, reference.coef_]
     np.testing.assert_allclose(
         fit_squared(X, y, method="normal"), expected, atol=1e-8, rtol=0,
+    )
+
+
+@pytest.mark.parametrize("weighted", [False, True])
+def test_lad_matches_sklearn(weighted):
+    rng = np.random.default_rng(34)
+    X = rng.normal(size=(51, 2))
+    y = 2.0 + X @ np.array([1.5, -2.0]) + rng.lognormal(size=51)
+    weights = rng.random(51) if weighted else None
+    if weighted:
+        weights[:3] = 0
+    reference = QuantileRegressor(quantile=0.5, alpha=0, solver="highs")
+    reference.fit(X, y, sample_weight=weights)
+    expected = np.r_[reference.intercept_, reference.coef_]
+    np.testing.assert_allclose(
+        fit_linear(X, y, "absolute", weights), expected, atol=1e-8, rtol=0,
     )
