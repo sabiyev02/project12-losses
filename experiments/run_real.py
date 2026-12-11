@@ -22,7 +22,8 @@ Also saved for each run:
 Run from the repo root:
     python -m experiments.run_real              # with MLflow
     python -m experiments.run_real --no-mlflow
-Output: results/real_results.csv
+Output: results/real_results.csv. In MLflow the test-year metrics are
+<loss>.<metric> (as in Step 21) and the held-out ones <loss>.hold_<metric>.
 """
 import json
 import sys
@@ -133,7 +134,7 @@ def main(use_mlflow=True):
                 log_run(f"real_n{n}_seed{seed}",
                         params=dict(kind="real", data=str(DATA), target="CO", n=n, seed=seed,
                                     n_test=len(data[3])),
-                        metrics={r["loss"]: {m: r[p + m] for p in ("", "hold_") for m in METRICS}
+                        metrics={r["loss"]: {p + m: r[p + m] for p in ("", "hold_") for m in METRICS}
                                  for r in new_rows},
                         tags={"track": "experiments", "step": "25"})
         print(f"n = {n} done")
